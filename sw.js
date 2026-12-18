@@ -6,13 +6,15 @@
    itself can load offline. Requests to the Supabase project are explicitly
    never cached (see SUPABASE_HOST below) — caching a GET to the data API
    would mean seeing stale employees/evaluations after someone else's edit. */
-const CACHE_NAME = 'hr-eval-app-v2';
+const CACHE_NAME = 'hr-eval-app-v3';
 const SUPABASE_HOST = 'ksfuzzxepaebhoqjpthu.supabase.co';
 const APP_SHELL = [
   './',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
+  './icon-maskable-192.png',
+  './icon-maskable-512.png',
 ];
 
 self.addEventListener('install', (event) => {

@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="pf-build" content="B20261215-1800">
+<meta name="pf-build" content="B20261218-2200">
 <title>Probation review | PeopleFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--navy:#12173F;--gold:#D8B159;--gold-l:#E6C677;--gold-d:#C99A3E;--bg:#0B0E2A;--card:#151a44;--line:#283070;--text:#EEF0FF;--muted:#9EA2D0;}
   *{box-sizing:border-box}
@@ -42,6 +45,29 @@
   .hint{color:var(--muted);font-size:13px;font-weight:400}
   .lang{width:auto;margin:0;padding:8px 14px;font:700 14px system-ui;border-radius:10px;background:transparent;color:var(--text);border:1px solid #3a4190}
   dd[dir=ltr]{text-align:start}
+
+  /* PeopleFlow tokens (Dec 2026 redesign, phase 4): same font, colours and radii as the app; light, or dark when the device is dark */
+  :root{--bg:#F5F5FD;--card:#FFFFFF;--line:#DCDDF3;--text:#1B1A3D;--muted:#62648A;--pri:#2E2A72;--pri-h:#5B5BD6;--ring:#5B5BD6;--field:#FFFFFF;--soft:#E8E9FB;--head:#2E2A72;--gold:#E8A33D;--gold-l:#F5C977;--gold-d:#C98A2E;--navy:#1C1950;--bad:#B42318}
+  @media (prefers-color-scheme:dark){:root{--bg:#0E0F2A;--card:#171942;--line:#2C2F66;--text:#EEF0FF;--muted:#9EA2D0;--pri:#5B5BD6;--pri-h:#7070E2;--ring:#C5C9FF;--field:#12143A;--soft:#232766;--head:#C5C9FF;--bad:#F28B7D}}
+  body{background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
+  .card{border-color:var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(28,25,80,.06),0 10px 28px rgba(28,25,80,.07)}
+  .logo{border-radius:10px;background:linear-gradient(150deg,var(--gold-l),var(--gold));color:var(--navy);font-family:inherit}
+  h1{color:var(--head)} h2{color:var(--head)}
+  dl,.crit,.sec,.duty{border-color:var(--line);border-radius:8px}
+  .score,.msg{border-radius:8px;background:var(--soft)}
+  .err{background:color-mix(in srgb,var(--bad) 12%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 45%,transparent)}
+  .rate span,.opt span{border-color:var(--line);border-radius:8px}
+  .rate input:checked+span{background:var(--pri);color:#fff;border-color:var(--pri)}
+  .opt input:checked+span{background:var(--soft);border-color:var(--pri)}
+  .rate input:focus-visible+span,.opt input:focus-visible+span{outline:2px solid var(--ring);outline-offset:2px}
+  textarea,input[type=text]{background:var(--field);color:var(--text);border-color:var(--line);border-radius:8px}
+  textarea:focus,input[type=text]:focus{outline:2px solid var(--ring);outline-offset:0;border-color:var(--ring)}
+  button{border-radius:8px;background:var(--pri);color:#fff;font-family:inherit;font-weight:700}
+  button:hover:not(:disabled){background:var(--pri-h)}
+  button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .lang{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;font-family:inherit}
+  .lang:hover:not(:disabled){background:var(--soft)}
+  .duty b{color:var(--head)}
 </style>
 </head>
 <body>
