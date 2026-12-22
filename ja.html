@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="pf-build" content="B20261220-1700">
+<meta name="pf-build" content="B20261222-1500">
 <title>Job analysis | PeopleFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,14 +95,18 @@ const JA_FREQ = [['daily','يومي','Daily'],['weekly','أسبوعي','Weekly']
 const JA_METHODS = [['questionnaire','استبيان','Questionnaire'],['interview','مقابلة','Interview'],['observation','ملاحظة مباشرة','Direct observation'],
   ['diary','يوميات العمل','Work diary'],['cit','الأحداث الحرجة','Critical incidents'],['onet','O*NET / مرجع معياري','O*NET / reference']];
 /* free-text parts: [key, ar, en, rows] — lists are one item per line */
+/* order = the job analysis: JD context first (authority, contacts, conditions, tools), then the JS (qualification … certificates) */
 const JA_TEXT = [
+  ['authority','الصلاحيات (مالية وإدارية)','Authority (financial and administrative)',2],
+  ['contactsInternal','الاتصالات الداخلية (مع مين ولإيه)','Internal contacts (who and why)',2], ['contactsExternal','الاتصالات الخارجية','External contacts',2],
+  ['conditions','ظروف العمل (البيئة، السفر، المجهود، المخاطر)','Working conditions (environment, travel, effort, risks)',2], ['tools','الأدوات والأنظمة المستخدمة','Tools and systems used',2],
+  ['qualification','المؤهل (الحد الأدنى المطلوب فعلًا)','Qualification (the real minimum)',1], ['experience','الخبرة المطلوبة','Experience required',1],
   ['knowledge','المعارف المطلوبة (سطر لكل بند)','Knowledge (one per line)',3], ['skills','المهارات (سطر لكل بند)','Skills (one per line)',3],
   ['abilities','القدرات (سطر لكل بند)','Abilities (one per line)',2], ['behaviours','الكفاءات السلوكية (سطر لكل بند)','Behavioural competencies (one per line)',2],
-  ['qualification','المؤهل (الحد الأدنى المطلوب فعلًا)','Qualification (the real minimum)',1], ['experience','الخبرة المطلوبة','Experience required',1],
-  ['certifications','الشهادات أو التراخيص الإلزامية','Mandatory certificates or licences',1], ['authority','الصلاحيات (مالية وإدارية)','Authority (financial and administrative)',2],
-  ['contactsInternal','الاتصالات الداخلية (مع مين ولإيه)','Internal contacts (who and why)',2], ['contactsExternal','الاتصالات الخارجية','External contacts',2],
-  ['conditions','ظروف العمل (البيئة، السفر، المجهود، المخاطر)','Working conditions (environment, travel, effort, risks)',2], ['tools','الأدوات والأنظمة المستخدمة','Tools and systems used',2]
+  ['certifications','الشهادات أو التراخيص الإلزامية','Mandatory certificates or licences',1]
 ];
+/* the job specification (JS) part of JA_TEXT; the rest belongs to the job description (JD) */
+const JA_JS_KEYS = ['qualification','experience','knowledge','skills','abilities','behaviours','certifications'];
 
   var URL_ = 'https://ksfuzzxepaebhoqjpthu.supabase.co', KEY = 'sb_publishable_HT2Izajqkd2h8wPzpsC4xQ_zytylGMk';
   var app = document.getElementById('app'), Q = new URLSearchParams(location.search);
@@ -110,13 +114,13 @@ const JA_TEXT = [
   var lang = Q.get('l') === 'en' || Q.get('l') === 'ar' ? Q.get('l') : (/^ar/i.test(navigator.language || '') ? 'ar' : 'en');
   var L = {
     ar:{ tm:'مراجعة تحليل وظيفة', ti:'تأكيد تحليل وظيفتك', sw:'English', co:'الشركة', job:'الوظيفة', dept:'الإدارة', fam:'العائلة الوظيفية', tgt:'المستهدف', purpose:'الغرض من الوظيفة', duties:'المهام ونسبة الوقت',
-      req:'المتطلبات والسياق', factors:'مستوى الوظيفة في العوامل', reports:'المرؤوسين', direct:'مباشر', indirect:'غير مباشر', yourA:'رأيك',
+      req:'المتطلبات والسياق', p1:'أولًا: الوصف الوظيفي (JD)', ctx:'الصلاحيات والاتصالات وظروف العمل', p2:'ثانيًا: مواصفات شاغل الوظيفة (JS)', p3:'ثالثًا: مؤشرات الأداء (KPIs) — من المهام', fromDuty:'من المهمة', factors:'مستوى الوظيفة في العوامل', reports:'المرؤوسين', direct:'مباشر', indirect:'غير مباشر', yourA:'رأيك',
       approve:'✅ موافق على التحليل', confirm:'✅ التحليل بيوصف شغلي فعلًا', changes:'✎ محتاج تعديل', note:'ملاحظاتك (لازم لو اخترت «محتاج تعديل»)', who:'اسمك *', send:'إرسال',
       loading:'جارِ التحميل…', badLink:'الرابط غير صحيح.', expired:'الرابط غير صحيح أو انتهت صلاحيته أو اتستخدم قبل كده أو التحليل اتعدّل بعد الإرسال.',
       done:'✅ تم تسجيل ردك في PeopleFlow. شكرًا لك.', used:'الرابط ده اتستخدم قبل كده أو انتهت صلاحيته.', missing_name:'اكتب اسمك.', missing_decision:'اختار ردك.',
       missing_note:'اكتب الملاحظات المطلوب تعديلها.', error:'حدث خطأ، حاول مرة أخرى.', freq:{daily:'يومي',weekly:'أسبوعي',monthly:'شهري',periodic:'دوري'} },
     en:{ tm:'Job analysis review', ti:'Confirm the analysis of your job', sw:'عربي', co:'Company', job:'Job', dept:'Department', fam:'Job family', tgt:'Target', purpose:'Job purpose', duties:'Duties and time share',
-      req:'Requirements and context', factors:'Job level on the factors', reports:'Reports', direct:'direct', indirect:'indirect', yourA:'Your answer',
+      req:'Requirements and context', p1:'Part 1: Job description (JD)', ctx:'Authority, contacts and working conditions', p2:'Part 2: Job specification (JS)', p3:'Part 3: KPIs — from the duties', fromDuty:'from duty', factors:'Job level on the factors', reports:'Reports', direct:'direct', indirect:'indirect', yourA:'Your answer',
       approve:'✅ I approve the analysis', confirm:'✅ It really describes my work', changes:'✎ Needs changes', note:'Your comments (required for "Needs changes")', who:'Your name *', send:'Submit',
       loading:'Loading…', badLink:'Invalid link.', expired:'This link is invalid, expired, already used, or the analysis was edited after it was sent.',
       done:'✅ Your answer was saved in PeopleFlow. Thank you.', used:'This link was already used or has expired.', missing_name:'Enter your name.', missing_decision:'Choose your answer.',
@@ -151,13 +155,17 @@ const JA_TEXT = [
       + '<dt>' + esc(T('job')) + '</dt><dd>' + esc(m.title) + (m.variant ? ' — ' + esc(m.variant) : '') + '</dd>'
       + (m.department ? '<dt>' + esc(T('dept')) + '</dt><dd>' + esc(m.department) + '</dd>' : '')
       + (d.family ? '<dt>' + esc(T('fam')) + '</dt><dd>' + esc(d.family) + '</dd>' : '') + '</dl>'
+      + '<h2>' + esc(T('p1')) + '</h2>'
       + '<h2>' + esc(T('purpose')) + '</h2><div class="sec">' + esc(d.purpose || '—') + '</div>'
-      + '<h2>' + esc(T('duties')) + '</h2>' + duties.map(function(x){ return '<div class="duty"><b dir="ltr">' + esc(x.pct == null ? '—' : x.pct + '%') + '</b><div style="flex:1">' + esc(x.text)
-          + ' <span class="hint">(' + esc(T('freq')[x.freq] || '') + ')</span>'
-          + ((x.kpis || []).filter(function(k){ return k && String(k.name || '').trim(); }).map(function(k){ return '<div class="hint">📏 ' + esc(k.name) + (k.target != null && k.target !== '' ? ' — ' + esc(T('tgt')) + ': ' + esc(k.target) + (k.unit ? ' ' + esc(k.unit) : '') : '') + '</div>'; }).join('')) + '</div></div>'; }).join('')
-      + '<h2>' + esc(T('req')) + '</h2>'
-      + JA_TEXT.map(function(x){ return block(G(x[1], x[2]).replace(/\s*\([^)]*\)\s*$/, ''), d[x[0]]); }).join('')
+      + '<h2>' + esc(T('duties')) + '</h2>' + duties.map(function(x, i){ return '<div class="duty"><b dir="ltr">' + (i + 1) + '. ' + esc(x.pct == null ? '—' : x.pct + '%') + '</b><div style="flex:1">' + esc(x.text)
+          + ' <span class="hint">(' + esc(T('freq')[x.freq] || '') + ')</span></div></div>'; }).join('')
+      + '<h2>' + esc(T('ctx')) + '</h2>'
+      + JA_TEXT.filter(function(x){ return JA_JS_KEYS.indexOf(x[0]) < 0; }).map(function(x){ return block(G(x[1], x[2]).replace(/\s*\([^)]*\)\s*$/, ''), d[x[0]]); }).join('')
       + (d.directReports != null || d.indirectReports != null ? '<div class="sec"><div class="k">' + esc(T('reports')) + '</div>' + esc((d.directReports || 0) + ' ' + T('direct') + ' · ' + (d.indirectReports || 0) + ' ' + T('indirect')) + '</div>' : '')
+      + '<h2>' + esc(T('p2')) + '</h2>'
+      + JA_TEXT.filter(function(x){ return JA_JS_KEYS.indexOf(x[0]) >= 0; }).map(function(x){ return block(G(x[1], x[2]).replace(/\s*\([^)]*\)\s*$/, ''), d[x[0]]); }).join('')
+      + (function(){ var K = []; duties.forEach(function(x, i){ (x.kpis || []).forEach(function(k){ if(k && String(k.name || '').trim()) K.push('<div class="sec">📏 ' + esc(k.name) + (k.target != null && k.target !== '' ? ' — ' + esc(T('tgt')) + ': ' + esc(k.target) + (k.unit ? ' ' + esc(k.unit) : '') : '') + ' <span class="hint">(' + esc(T('fromDuty')) + ' ' + (i + 1) + ')</span></div>'); }); });
+          return K.length ? '<h2>' + esc(T('p3')) + '</h2>' + K.join('') : ''; })()
       + '<h2>' + esc(T('factors')) + '</h2>'
       + JA_FACTORS.map(function(f){ var v = Number((d.factors || {})[f[0]]); var lv = v >= 1 && v <= 5 ? f[3][v - 1] : null;
           return '<div class="sec"><div class="k">' + esc(G(f[1], f[2])) + '</div><b dir="ltr">' + (lv ? v + ' / 5' : '—') + '</b> ' + (lv ? esc(G(lv[0], lv[1])) : '') + '</div>'; }).join('')
